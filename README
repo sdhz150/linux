@@ -1,6 +1,25 @@
 Linux kernel
 ============
 
+cat <<EOF | sudo tee /etc/sysctl.d/99-bbr.conf
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr3
+EOF
+
+# 2. 立即刷新配置使其生效
+sudo sysctl --system
+
+# 刷新完成后，运行以下命令确认结果：
+# 1. 必须输出：net.ipv4.tcp_congestion_control = bbr3
+sysctl net.ipv4.tcp_congestion_control
+
+# 2. 查看活跃网络连接，确认实际流量已经跑在 bbr3 上
+ss -tin
+
+# 查看tcp_bbr模块信息
+modinfo tcp_bbr3
+
+
 There are several guides for kernel developers and users. These guides can
 be rendered in a number of formats, like HTML and PDF. Please read
 Documentation/admin-guide/README.rst first.
